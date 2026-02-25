@@ -3,3 +3,17 @@
 @import "flowbite/src/themes/default";
 @plugin "flowbite/plugin";
 @source "../node_modules/flowbite";
+
+@utility container{
+    margine-inline: auto;
+}
+
+@theme {
+    --color-maincolor: #00298D;
+    --colore-secondcolor: #F0F2F5
+}
+
+body {
+    background-color: var(--colore-secondcolor);
+    font-family: 'SN Pro', sans-serif;
+}
