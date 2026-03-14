@@ -1,6 +1,8 @@
 /* You can add global styles to this file, and also import other style files */
 @import "tailwindcss";
 @import "flowbite/src/themes/default";
+@import 'ngx-toastr/toastr';
+
 @plugin "flowbite/plugin";
 @source "../node_modules/flowbite";
 
@@ -9,7 +11,7 @@
 }
 
 @theme {
-    --color-maincolor: #00298D;
+    --color-mainColor: #00298D;
     --colore-secondcolor: #F0F2F5
 }
 

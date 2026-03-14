@@ -1,0 +1,32 @@
+.post-action {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.post-action:hover {
+    background: #f3f4f6;
+}
+
+.like-animation{
+    animation: likePop 0.35s ease, likeGlow 0.4s ease;
+}
+
+@keyframes likeGlow{
+
+    0%{
+        text-shadow:0 0 0px rgba(59,130,246,0);
+    }
+
+    50%{
+        text-shadow:0 0 10px rgba(59,130,246,0.6);
+    }
+
+    100%{
+        text-shadow:0 0 0px rgba(59,130,246,0);
+    }
+
+}

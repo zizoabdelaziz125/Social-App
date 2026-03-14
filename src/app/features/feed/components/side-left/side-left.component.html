@@ -1,0 +1,31 @@
+<div class="sticky top-17 space-y-2">
+
+    <a class="sidebar-item bg-gray cursor-pointer" [routerLink]="['/profile', loggedUser._id]">
+        <img [src]="loggedUser.photo" class="w-10 h-10 rounded-full">
+        <span>{{loggedUser.name}}</span>
+    </a>
+
+    <div class="px-5">
+        
+    <a class="sidebar-item hover:bg-gray">
+        <i class="fa-solid fa-users text-blue-500"></i>
+        <span>Friends</span>
+    </a>
+
+    <a class="sidebar-item hover:bg-gray">
+        <i class="fa-solid fa-clock text-blue-500"></i>
+        <span>Memories</span>
+    </a>
+
+    <a class="sidebar-item hover:bg-gray">
+        <i class="fa-solid fa-bookmark text-purple-500"></i>
+        <span>Saved</span>
+    </a>
+
+    <a class="sidebar-item hover:bg-gray">
+        <i class="fa-solid fa-users text-green-500"></i>
+        <span>Groups</span>
+    </a>
+
+    </div>
+</div>

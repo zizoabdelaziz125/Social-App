@@ -1,0 +1,166 @@
+<nav class="bg-white border-b shadow-sm fixed top-0 w-full z-50">
+    <div class="max-w-[1400px] mx-auto flex items-center justify-between px-2 h-14">
+        <!-- LEFT -->
+        <div class="flex items-center gap-2">
+            <img src="/assets/route.png" class="h-9 rounded cursor-pointer">
+            <!-- SEARCH -->
+            <div class="relative hidden md:block">
+
+                <input type="text" data-dropdown-toggle="search-dropdown" placeholder="Search Route"
+                    class="w-64 pl-10 pr-3 py-2 rounded-full bg-gray-100 focus:outline-none focus:ring-2 focus:ring-mainColor">
+
+                <i class="fa-solid fa-search absolute left-3 top-3 text-gray-500"></i>
+
+                <!-- SEARCH DROPDOWN -->
+
+                <div id="search-dropdown" class="hidden absolute left-0 mt-2 w-72 bg-white border rounded-xl shadow-lg">
+
+                    <div class="p-3 text-sm text-gray-500">
+                        Recent Searches
+                    </div>
+
+                    <a class="dropdown-item">Ahmed Mohamed</a>
+                    <a class="dropdown-item">Route Developers</a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- MIDDLE NAV -->
+        <div class="hidden md:flex items-center justify-center flex-1">
+
+            <a routerLink="/feed" routerLinkActive="nav-active" class="nav-item" data-tooltip-target="tooltip-feed">
+                <i class="fa-solid fa-house text-2xl"></i>
+            </a>
+            <div id="tooltip-feed" role="tooltip"
+                class="absolute z-999 invisible inline-block px-3 py-2 text-sm font-medium text-white bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip">
+                Home
+                <div class="tooltip-arrow" data-popper-arrow></div>
+            </div>
+
+            <a routerLink="/reels" routerLinkActive="nav-active" class="nav-item" data-tooltip-target="tooltip-reels">
+                <i class="fa-solid fa-film text-2xl"></i>
+            </a>
+            <div id="tooltip-reels" role="tooltip"
+                class="absolute z-999 invisible inline-block px-3 py-2 text-sm font-medium text-white bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip">
+                Reels
+                <div class="tooltip-arrow" data-popper-arrow></div>
+            </div>
+
+            <a routerLink="/groups" routerLinkActive="nav-active" class="nav-item" data-tooltip-target="tooltip-groups">
+                <i class="fa-solid fa-users text-2xl"></i>
+            </a>
+            <div id="tooltip-groups" role="tooltip"
+                class="absolute z-999 invisible inline-block px-3 py-2 text-sm font-medium text-white bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip">
+                Groups
+                <div class="tooltip-arrow" data-popper-arrow></div>
+            </div>
+
+        </div>
+
+        <!-- RIGHT -->
+        <div class="flex items-center gap-2">
+
+            <!-- MOBILE SEARCH -->
+            <button class="circle-btn md:hidden cursor-pointer">
+                <i class="fa-solid fa-search"></i>
+            </button>
+
+            <!-- MENU -->
+            <button data-dropdown-toggle="menu-dropdown" class="circle-btn cursor-pointer">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <!-- MESSENGER -->
+            <button data-dropdown-toggle="msg-dropdown" class="circle-btn relative cursor-pointer">
+                <i class="fa-brands fa-facebook-messenger"></i><span class="badge">3</span>
+            </button>
+
+            <!-- NOTIFICATIONS -->
+            <button data-dropdown-toggle="notif-dropdown" class="circle-btn relative cursor-pointer">
+                <i class="fa-solid fa-bell"></i><span class="badge">5</span>
+            </button>
+
+            <!-- ACCOUNT -->
+            <button class="cursor-pointer" data-dropdown-toggle="account-dropdown">
+                <img [src]="loggedUser.photo" class="w-10 h-10 rounded-full">
+            </button>
+
+        </div>
+    </div>
+</nav>
+
+<!-- MESSENGER -->
+<div id="msg-dropdown" class="dropdown-box hidden z-50">
+
+    <div class="dropdown-title">Messenger</div>
+
+    <div class="dropdown-item">
+        <img [src]="loggedUser.photo" class="w-8 h-8 rounded-full">
+        <div>
+            <p class="font-medium text-sm">Ahmed</p>
+            <p class="text-xs text-gray-500">Hello 👋</p>
+        </div>
+    </div>
+
+    <div class="dropdown-item">
+        <img [src]="loggedUser.photo" class="w-8 h-8 rounded-full">
+        <div>
+            <p class="font-medium text-sm">Omar</p>
+            <p class="text-xs text-gray-500">How are you?</p>
+        </div>
+    </div>
+
+</div>
+
+<!-- NOTIFICATIONS -->
+<div id="notif-dropdown" class="dropdown-box hidden z-50">
+
+    <div class="dropdown-title">Notifications</div>
+
+    <div class="dropdown-item">
+        Ahmed liked your post ❤️
+    </div>
+
+    <div class="dropdown-item">
+        New comment on your photo
+    </div>
+
+</div>
+
+<!-- MENU -->
+<div id="menu-dropdown" class="dropdown-box hidden z-50">
+
+    <div class="dropdown-title">Menu</div>
+
+    <a class="dropdown-item">
+        <i class="fa-solid fa-users"></i> Groups
+    </a>
+
+    <a class="dropdown-item">
+        <i class="fa-solid fa-store"></i> Marketplace
+    </a>
+
+</div>
+
+<!-- ACCOUNT -->
+<div id="account-dropdown" class="dropdown-box hidden z-50">
+
+    <div class="px-4 py-3 border-b">
+
+        <p class="font-semibold">Ahmed Abdelaziz</p>
+        <p class="text-sm text-gray-500">View Profile</p>
+
+    </div>
+
+    <a class="dropdown-item">
+        <i class="fa-solid fa-gear"></i> Settings
+    </a>
+
+    <a class="dropdown-item text-red-500" (click)="logOut()">
+        <i class="fa-solid fa-sign-out"></i> Logout
+    </a>
+
+</div>

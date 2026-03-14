@@ -1,1 +1,20 @@
-<p>feed works!</p>
+<div class="pt-16 bg-gray-100 min-h-screen">
+    <div class="max-w-[1400px] mx-auto grid grid-cols-12 gap-6 px-3">
+
+        <!-- LEFT SIDEBAR -->
+        <div class="hidden lg:block lg:col-span-3">
+            <app-side-left></app-side-left>
+        </div>
+
+        <!-- FEED -->
+        <div class="col-span-12 md:col-span-8 lg:col-span-6">
+            <app-feed-content></app-feed-content>
+        </div>
+
+        <!-- RIGHT SIDEBAR -->
+        <div class="hidden md:block md:col-span-4 lg:col-span-3">
+            <app-side-right></app-side-right>
+        </div>
+
+    </div>
+</div>

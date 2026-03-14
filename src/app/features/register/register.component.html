@@ -1,1 +1,206 @@
-<p>register works!</p>
+<section class="flex items-center justify-center min-h-screen">
+    <div class="container bg-white rounded-lg shadow-lg border border-gray-300 p-4 py-8 max-w-3xl">
+
+        <h1 class="text-4xl text-center">Create new account</h1>
+        <p class="text-gray-500 text-center">it is quick and easy</p>
+
+        <!-- Registration form -->
+        <form class="grid mt-4" [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+
+            <!-- First name -->
+            <div class="relative z-0 w-full mb-5 group">
+                <input type="text" formControlName="name" id="name" [class]="{
+                        'border-red-500' : getErrors('name').length > 0,
+                        'border-green-500' : getErrors('name').length === 0 && registerForm.get('name')?.touched
+                    }"
+                    class="block py-2.5 px-0 w-full text-sm text-heading bg-transparent border-0 border-b-2 border-default-medium appearance-none focus:outline-none focus:ring-0 focus:border-brand peer"
+                    placeholder=" " required />
+                <label for="name"
+                    class="absolute text-sm text-body duration-300 transform -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:start-0 peer-focus:text-fg-brand peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto">
+                    <i class="fa-solid fa-user"></i> First name
+                </label>
+                @if(getErrors('name').length > 0){
+                @for(error of getErrors('name'); track error){
+                <span class="text-red-500 text-sm mt-1 block">
+                    {{ error }}
+                </span>
+                }
+                }
+            </div>
+
+            <!-- Username -->
+            <div class="relative z-0 w-full mb-5 group">
+                <input type="text" formControlName="username" id="username" [class]="{
+                        'border-red-500' : getErrors('username').length > 0,
+                        'border-green-500' : getErrors('username').length === 0 && registerForm.get('username')?.touched
+                    }"
+                    class="block py-2.5 px-0 w-full text-sm text-heading bg-transparent border-0 border-b-2 border-default-medium appearance-none focus:outline-none focus:ring-0 focus:border-brand peer"
+                    placeholder=" " />
+                <label for="username"
+                    class="absolute text-sm text-body duration-300 transform -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:start-0 peer-focus:text-fg-brand peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto">
+                    <i class="fa-solid fa-at"></i> Username (Optional)
+                </label>
+                @if(getErrors('username').length > 0){
+                @for(error of getErrors('username'); track error){
+                <span class="text-red-500 text-sm mt-1 block">
+                    {{ error }}
+                </span>
+                }
+                }
+            </div>
+
+            <!-- Email address -->
+            <div class="relative z-0 w-full mb-5 group">
+                <input type="email" formControlName="email" id="email" [class]="{
+                        'border-red-500' : getErrors('email').length > 0,
+                        'border-green-500' : getErrors('email').length === 0 && registerForm.get('email')?.touched
+                    }"
+                    class="block py-2.5 px-0 w-full text-sm text-heading bg-transparent border-0 border-b-2 border-default-medium appearance-none focus:outline-none focus:ring-0 focus:border-brand peer"
+                    placeholder=" " required />
+                <label for="email"
+                    class="absolute text-sm text-body duration-300 transform -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:start-0 peer-focus:text-fg-brand peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto">
+                    <i class="fa-solid fa-at"></i> Email address
+                </label>
+                @if(getErrors('email').length > 0){
+                @for(error of getErrors('email'); track error){
+                <span class="text-red-500 text-sm mt-1 block">
+                    {{ error }}
+                </span>
+                }
+                }
+            </div>
+
+            <!-- Gender & dateOfBirth -->
+            <div class="grid md:grid-cols-2 md:gap-6">
+                <!-- gender -->
+                <div class="relative z-0 w-full my-5 group">
+                    <select formControlName="gender" id="gender" [class]="{
+                        'border-red-500' : getErrors('gender').length > 0,
+                        'border-green-500' : getErrors('gender').length === 0 && registerForm.get('gender')?.touched
+                    }" class="block py-2.5 px-0 w-full text-sm text-heading bg-transparent border-0 border-b-2 border-default-medium appearance-none focus:outline-none focus:ring-0 focus:border-brand peer"
+                        required>
+                        <option value="" disabled selected hidden>Select Gender</option>
+                        <option value="male"><i class="fa-solid fa-mars"></i> Male</option>
+                        <option value="female"><i class="fa-solid fa-venus"></i> Female</option>
+                    </select>
+                    <label for="gender"
+                        class="absolute text-sm text-body duration-300 transform -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:start-0 peer-focus:text-fg-brand peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto">
+                        <i class="fa-solid fa-venus-mars"></i> Gender
+                    </label>
+                    @if(getErrors('gender').length > 0){
+                    @for(error of getErrors('gender'); track error){
+                    <span class="text-red-500 text-sm mt-1 block">
+                        {{ error }}
+                    </span>
+                    }
+                    }
+                </div>
+                <!-- date of birth -->
+                <div class="relative z-0 w-full my-5 group">
+                    <input type="date" formControlName="dateOfBirth" id="date_of_birth" [class]="{
+                        'border-red-500' : getErrors('dateOfBirth').length > 0,
+                        'border-green-500' : getErrors('dateOfBirth').length === 0 && registerForm.get('dateOfBirth')?.touched
+                    }" class="block py-2.5 px-0 w-full text-sm text-heading bg-transparent border-0 border-b-2 border-default-medium appearance-none focus:outline-none focus:ring-0 focus:border-brand peer"
+                        placeholder=" " required />
+                    <label for="date_of_birth"
+                        class="absolute text-sm text-body duration-300 transform -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:start-0 peer-focus:text-fg-brand peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto">
+                        <i class="fa-solid fa-calendar"></i> Date of birth
+                    </label>
+                    @if(getErrors('dateOfBirth').length > 0){
+                    @for(error of getErrors('dateOfBirth'); track error){
+                    <span class="text-red-500 text-sm mt-1 block">
+                        {{ error }}
+                    </span>
+                    }
+                    }
+                </div>
+            </div>
+
+            <!--Password-->
+            <div class="relative z-0 w-full mb-5 group">
+                <input type="password" formControlName="password" id="password" #passwordInput [class]="{
+                    'border-red-500' : getErrors('password').length > 0,
+                    'border-green-500' : getErrors('password').length === 0 && registerForm.get('password')?.touched
+                }" class="block py-2.5 px-0 w-full text-sm text-heading bg-transparent border-0 border-b-2 border-default-medium appearance-none focus:outline-none focus:ring-0 focus:border-brand peer"
+                    placeholder=" " required />
+                <label for="password"
+                    class="absolute text-sm text-body duration-300 transform -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:start-0 peer-focus:text-fg-brand peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto">
+                    <i class="fa-solid fa-lock"></i> Password
+                </label>
+                <!-- Show Password -->
+                <button type="button" (click)="togglePasswordVisibility(passwordInput)"
+                    class="absolute right-0 top-2.5 text-gray-500 hover:text-gray-700">
+                    <i class="fa-solid cursor-pointer" [class]="{
+                        'fa-eye': showPassword,
+                        'fa-eye-slash': !showPassword
+                    }"></i>
+                </button>
+                @if(getErrors('password').length > 0){
+                    @for(error of getErrors('password'); track error){
+                        <span class="text-red-500 text-sm mt-1 block">
+                            {{ error }}
+                        </span>
+                    }
+                }
+            </div>
+
+            <!--Confirm Password-->
+            <div class="relative z-0 w-full mb-5 group">
+                <input type="password" formControlName="rePassword" id="rePassword" #rePasswordInput [class]="{
+                        'border-red-500' : getErrors('rePassword').length > 0,
+                        'border-green-500' : getErrors('rePassword').length === 0 && registerForm.get('rePassword')?.touched
+                    }"
+                    class="block py-2.5 px-0 w-full text-sm text-heading bg-transparent border-0 border-b-2 border-default-medium appearance-none focus:outline-none focus:ring-0 focus:border-brand peer"
+                    placeholder=" " required />
+                <label for="rePassword"
+                    class="absolute text-sm text-body duration-300 transform -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:start-0 peer-focus:text-fg-brand peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto">
+                    <i class="fa-solid fa-lock"></i> Confirm password
+                </label>
+
+                <!-- Show Password -->
+                <button type="button" (click)="togglePasswordVisibility(rePasswordInput)"
+                    class="absolute right-0 top-2.5 text-gray-500 hover:text-gray-700">
+                    <i class="fa-solid cursor-pointer" [class]="{
+                        'fa-eye': showPassword,
+                        'fa-eye-slash': !showPassword
+                    }"></i>
+                </button>
+                
+                @if(getErrors('rePassword').length > 0){
+                @for(error of getErrors('rePassword'); track error){
+                <span class="text-red-500 text-sm mt-1 block">
+                    {{ error }}
+                </span>
+                }
+                }
+            </div>
+
+            <!-- Submit button [disabled]="registerForm.invalid"-->
+            <button type="submit"
+                class="disabled:opacity-50 disabled:cursor-not-allowed text-white bg-mainColor box-border border border-transparent cursor-pointer focus:ring-4 focus:ring-brand-medium shadow-xs font-medium leading-5 rounded-base text-sm px-4 py-2.5 focus:outline-none mt-4">
+                @if(isLoading){
+                <i class="fa-solid fa-spinner fa-spin me-2"></i> Registering...
+                }
+                @else{
+                <i class="fa-solid fa-user-plus me-2"></i> Create New Account
+                }
+            </button>
+
+            <!-- Error message -->
+            @if(messageError){
+            <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mt-4" role="alert">
+                <strong class="font-bold me-4">Error!</strong>
+                <span class="block sm:inline">{{ messageError }}</span>
+            </div>
+            }
+
+            <!-- Link to login page -->
+            <p class="text-gray-500 text-center mt-4">
+                Already have an account?
+                <a routerLink="/login" class="text-mainColor font-medium hover:underline cursor-pointer">Login here</a>
+            </p>
+
+        </form>
+
+    </div>
+</section>

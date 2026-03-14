@@ -1,0 +1,337 @@
+<hr>
+<div class="m-3">
+
+    <!-- LOADING -->
+    @if(loading){
+    <div class="space-y-3">
+
+        <div class="flex gap-2 animate-pulse">
+            <div class="w-8 h-8 bg-gray-300 rounded-full"></div>
+            <div class="flex-1 space-y-2">
+                <div class="h-3 bg-gray-300 rounded w-32"></div>
+                <div class="h-3 bg-gray-300 rounded w-48"></div>
+            </div>
+        </div>
+
+        <div class="flex gap-2 animate-pulse">
+            <div class="w-8 h-8 bg-gray-300 rounded-full"></div>
+            <div class="flex-1 space-y-2">
+                <div class="h-3 bg-gray-300 rounded w-28"></div>
+                <div class="h-3 bg-gray-300 rounded w-52"></div>
+            </div>
+        </div>
+
+    </div>
+    }
+    <!-- ERROR -->
+    @else if(error){
+    <div class="text-sm text-red-500 p-2">
+        Failed to load comments
+    </div>
+    }
+    <!-- NO COMMENTS -->
+    @else if(comments.length === 0){
+    <div class="text-sm text-gray-500 p-3 text-center">
+        No comments yet. Be the first to comment 👀
+    </div>
+    }
+    <!-- COMMENTS -->
+    @else{
+    <div class="m-3 space-y-5">
+        <!-- COMMENTS -->
+        @for(comment of comments; track comment._id){
+        <div class="flex gap-2">
+
+            <!-- USER IMAGE -->
+            <img [src]="comment.commentCreator.photo || '/assets/default-profile.png'"
+                class="w-8 h-8 rounded-full object-cover">
+
+            <div class="flex flex-col">
+
+                <!-- COMMENT BOX -->
+                <div class="bg-gray-100 px-3 py-2 rounded-2xl max-w-md">
+
+                    <!-- USER NAME -->
+                    <span class="font-semibold text-sm hover:underline cursor-pointer">
+                        {{comment.commentCreator.name}}
+                    </span>
+
+                    <!-- COMMENT TEXT -->
+                    @if(editingCommentId === comment._id){
+
+                    <div class="flex flex-col gap-2 mt-1">
+
+                        <!-- TEXT INPUT -->
+                        <input type="text" [formControl]="editControl" (keydown.enter)="saveEdit(comment)"
+                            class="bg-white border px-3 py-1 rounded text-sm outline-none">
+
+                        <!-- IMAGE PREVIEW -->
+                        @if(editImagePreview || comment.image){
+                        <div class="relative max-w-xs">
+                            <img [src]="editImagePreview || comment.image" class="rounded-lg max-h-48 object-cover">
+                            <button (click)="removeEditImage(comment)"
+                                class="absolute top-1 right-1 bg-black/60 text-white w-6 h-6 rounded-full flex items-center justify-center cursor-pointer">
+                                <i class="fa-solid fa-xmark text-xs"></i>
+                            </button>
+                        </div>
+
+                        }
+
+                        <!-- ACTIONS -->
+                        <div class="flex items-center gap-3">
+
+                            <label class="cursor-pointer text-green-600">
+                                <i class="fa-solid fa-image"></i>
+                                <input type="file" hidden accept="image/*" (change)="onEditImageSelect($event)">
+                            </label>
+
+                            <button (click)="saveEdit(comment)" class="text-blue-600 text-sm font-semibold cursor-pointer">
+                                Save
+                            </button>
+
+                            <button (click)="cancelEdit()" class="text-gray-500 text-sm  cursor-pointer">
+                                Cancel
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    }
+                    @else{
+
+                    @if(comment.content){
+                    <p class="text-sm text-gray-800 mt-1">
+                        {{comment.content}}
+                    </p>
+                    }
+
+                    }
+                    @if(comment.content){
+                    <!-- COMMENT IMAGE -->
+                    @if(comment.image){
+                    <div class="mt-2">
+                        <img [src]="comment.image" class="rounded-lg max-h-60 w-full object-cover">
+                    </div>
+                    }
+                    }
+
+                    <!-- Comment STATS -->
+                    <div class="flex justify-end items-center text-sm text-gray-500">
+                        <div class="flex items-center gap-1 me-2">
+                            <span class="hover:underline cursor-pointer">
+                                {{ comment.likesCount || 0 }} likes
+                            </span>
+                        </div>
+                        <div class="flex gap-3">
+                            <span class="hover:underline cursor-pointer" (click)="reply(comment._id)">
+                                {{ comment.repliesCount || 0 }} replies
+                            </span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- ACTIONS -->
+                <div class="flex gap-3 text-xs text-gray-500 ml-2 mt-1">
+                    <span (click)="toggleCommentLike(comment)"
+                        class="hover:underline cursor-pointer font-semibold {{comment.liked? 'text-blue-500' : ''}}">
+                        <i
+                            class="fa-{{comment.liked? 'solid' : 'regular'}} fa-thumbs-up {{comment.liked? 'like-animation' : ''}}"></i>
+                        <span [class]="comment.liked?'font-semibold':''">
+                            {{comment.liked? 'Liked' : 'Like'}}
+                        </span>
+                    </span>
+                    <span class="hover:underline cursor-pointer font-semibold" (click)="reply(comment._id)">
+                        Reply
+                    </span>
+                    @if(comment.commentCreator._id === loggedUser._id){
+                    <span (click)="startEdit(comment)" class="hover:underline cursor-pointer font-semibold">
+                        Edit
+                    </span>
+                    <span (click)="deleteComment(comment._id)" class="hover:underline cursor-pointer text-red-500">
+                        Delete
+                    </span>
+                    }
+                    <span>
+                        {{comment.createdAt}}
+                    </span>
+                </div>
+
+            </div>
+
+        </div>
+        @if(showReplyForm){
+
+        <!-- Comment Replies -->
+        @for(reply of replies[comment._id]; track reply._id){
+        <div class="flex gap-2 ms-20 ps-2 border-s max-w-md">
+
+            <!-- USER IMAGE -->
+            <img [src]="reply.commentCreator.photo || '/assets/default-profile.png'"
+                class="w-8 h-8 rounded-full object-cover">
+
+            <div class="flex flex-col">
+
+                <!-- COMMENT BOX -->
+                <div class="bg-gray-100 px-3 py-2 rounded-2xl max-w-md">
+                    <!-- USER NAME -->
+                    <span class="font-semibold text-sm hover:underline cursor-pointer">
+                        {{reply.commentCreator.name}}
+                    </span>
+                    <!-- COMMENT TEXT -->
+                    @if(reply.content){
+                    <p class="text-sm text-gray-800 mt-1">
+                        {{reply.content}}
+                    </p>
+                    }
+                    @if(reply.content){
+                    <!-- COMMENT IMAGE -->
+                    @if(reply.image){
+                    <div class="mt-2">
+                        <img [src]="reply.image" class="rounded-lg max-h-60 w-full object-cover">
+                    </div>
+                    }
+                    }
+                    <!-- reply STATS -->
+                    <div class="flex justify-end items-center text-sm text-gray-500">
+                        <div class="flex items-center gap-1 me-2">
+                            <span class="hover:underline cursor-pointer">
+                                {{ reply.likesCount || 0 }} likes
+                            </span>
+                        </div>
+                        <div class="flex gap-3">
+                            <span class="hover:underline cursor-pointer">
+                                {{ reply.repliesCount || 0 }} replies
+                            </span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Reply ACTIONS -->
+                <div class="flex gap-3 text-xs text-gray-500 ml-2 mt-1">
+                    <span (click)="toggleCommentLike(reply)"
+                        class="hover:underline cursor-pointer font-semibold {{reply.liked? 'text-blue-500' : ''}}">
+                        <i
+                            class="fa-{{reply.liked? 'solid' : 'regular'}} fa-thumbs-up {{reply.liked? 'like-animation' : ''}}"></i>
+                        <span [class]="reply.liked?'font-semibold':''">
+                            {{reply.liked? 'Liked' : 'Like'}}
+                        </span>
+                    </span>
+                    @if(reply.commentCreator._id === loggedUser._id){
+                    <span (click)="deleteComment(reply._id)" class="hover:underline cursor-pointer text-red-500">
+                        Delete
+                    </span>
+                    }
+                    <span>
+                        {{reply.createdAt}}
+                    </span>
+                    @if(reply.repliesCount > 0){
+                    <span (click)="reply(reply._id)" class="hover:underline cursor-pointer">
+                        {{reply.repliesCount}} replies
+                    </span>
+                    }
+                </div>
+            </div>
+        </div>
+        }
+
+        <!-- Reply IMAGE PREVIEW -->
+        @if(replyMediaPreview){
+        <div class="relative my-3 ms-20 ps-2 border-s max-w-xs sm:max-w-sm md:max-w-md">
+            <img [src]="replyMediaPreview" class="rounded-lg w-full object-cover
+                max-h-48 sm:max-h-64 md:max-h-80">
+            <button type="button" (click)="removeReplyMedia()" class="absolute top-1 right-1 sm:top-2 sm:right-2
+                bg-black/60 text-white
+                w-6 h-6 sm:w-7 sm:h-7
+                flex items-center justify-center
+                rounded-full cursor-pointer">
+                <i class="fa-solid fa-xmark text-xs sm:text-sm"></i>
+            </button>
+        </div>
+        }
+        <!-- ADD Reply -->
+        <div class="flex items-center gap-2 ms-20 ps-2 border-s max-w-md">
+            <img [src]="loggedUser.photo" class="w-8 h-8 rounded-full">
+
+            <input type="text" [formControl]="newReply" (keydown.enter)="addReply(comment._id)"
+                placeholder="Write a reply..." class="flex-1 bg-gray-100 px-3 py-2 rounded-full text-sm outline-none">
+
+            <!-- Upload Btn -->
+            <label class="text-2xl hover:bg-gray-100 px-3 py-2 rounded cursor-pointer"
+                data-tooltip-target="tooltip-photo">
+                <i class="fa-solid fa-image text-green-500"></i>
+                <input type="file" hidden accept="image/*" (change)="onReplyMediaSelect($event)">
+            </label>
+            <div id="tooltip-photo" role="tooltip"
+                class="absolute z-999 invisible inline-block px-3 py-2 text-sm font-medium text-white bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip">
+                Photo / Video
+                <div class="tooltip-arrow" data-popper-arrow></div>
+            </div>
+
+            <button (click)="addReply(comment._id)"
+                class="text-blue-600 hover:text-blue-800 me-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                @if(isSendingReply){
+                <i class="fa-solid fa-spinner fa-spin me-2"></i>
+                }
+                @else {
+                <i class="fa-solid fa-paper-plane"></i>
+                }
+            </button>
+        </div>
+        }
+        }
+    </div>
+    }
+
+    <!-- IMAGE PREVIEW -->
+    @if(mediaPreview){
+    <div class="relative my-3 max-w-xs sm:max-w-sm md:max-w-md">
+        <img [src]="mediaPreview" class="rounded-lg w-full object-cover
+                max-h-48 sm:max-h-64 md:max-h-80">
+        <button type="button" (click)="removeMedia()" class="absolute top-1 right-1 sm:top-2 sm:right-2
+                bg-black/60 text-white
+                w-6 h-6 sm:w-7 sm:h-7
+                flex items-center justify-center
+                rounded-full cursor-pointer">
+            <i class="fa-solid fa-xmark text-xs sm:text-sm"></i>
+        </button>
+    </div>
+    }
+
+    <!-- ADD COMMENT -->
+    <div class="flex items-center gap-2 pt-2 border-t">
+        <img [src]="loggedUser.photo" class="w-8 h-8 rounded-full">
+
+        <input type="text" [formControl]="newComment" (keydown.enter)="addComment()" placeholder="Write a comment..."
+            class="flex-1 bg-gray-100 px-3 py-2 rounded-full text-sm outline-none">
+
+        <!-- Upload Btn -->
+        <label class="text-2xl hover:bg-gray-100 px-3 py-2 rounded cursor-pointer" data-tooltip-target="tooltip-photo">
+            <i class="fa-solid fa-image text-green-500"></i>
+            <input type="file" hidden accept="image/*" (change)="onMediaSelect($event)">
+        </label>
+        <div id="tooltip-photo" role="tooltip"
+            class="absolute z-999 invisible inline-block px-3 py-2 text-sm font-medium text-white bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip">
+            Photo / Video
+            <div class="tooltip-arrow" data-popper-arrow></div>
+        </div>
+
+        <button (click)="addComment()"
+            class="text-blue-600 hover:text-blue-800 me-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+            @if(isSendingComment){
+            <i class="fa-solid fa-spinner fa-spin me-2"></i>
+            }
+            @else {
+            <i class="fa-solid fa-paper-plane"></i>
+            }
+        </button>
+    </div>
+
+    @if(errorMessage){
+    <p class="text-red-500 text-xs mt-2">
+        {{ errorMessage }}
+    </p>
+    }
+</div>

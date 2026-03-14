@@ -1,1 +1,343 @@
-<p>profile works!</p>
+@if(user){
+<div class="w-full mt-10">
+    <div class="max-w-5xl mx-auto">
+        <!-- COVER -->
+        <div class="relative bg-gray-200 rounded-xl overflow-hidden h-72 mb-3">
+            <img [src]="user.cover || 'https://picsum.photos/1200/300'" class="w-full h-full object-cover">
+            <!-- UPDATE COVER BUTTON -->
+            @if(isProfileOwner){
+            <button (click)="coverInput.click()"
+                class="absolute bottom-3 right-3 bg-white/90 backdrop-blur px-4 py-2 rounded-lg shadow hover:bg-white flex items-center gap-2 text-sm font-medium cursor-pointer">
+                <i class="fa-solid fa-camera"></i> Edit Cover
+            </button>
+            <!-- hidden input -->
+            <input #coverInput type="file" accept="image/*" class="hidden" (change)="uploadCover($event)">
+            }
+        </div>
+
+        <div class="max-w-5xl mx-auto relative">
+            <!-- PROFILE IMAGE -->
+            <div class="absolute -top-20 left-6 z-30">
+                <img [src]="user.photo || 'https://randomuser.me/api/portraits/men/32.jpg'"
+                    class="w-40 h-40 rounded-full border-4 border-white object-cover shadow-lg">
+            </div>
+            <!-- USER INFO -->
+            <div class="relative bg-white rounded-xl shadow px-6 pt-24 pb-4">
+                <!-- PHOTO ACTIONS -->
+                <div class="absolute top-3 right-3 flex gap-2">
+                    <!-- VIEW PHOTO -->
+                    <button (click)="viewPhoto()"
+                        class="bg-white/90 backdrop-blur px-3 py-2 rounded-lg shadow hover:bg-white flex items-center gap-2 text-sm font-medium cursor-pointer">
+                        <i class="fa-solid fa-image"></i> View
+                    </button>
+                    <!-- CHANGE PHOTO -->
+                    @if(isProfileOwner){
+                    <button (click)="profileImageInput.click()"
+                        class="bg-white/90 backdrop-blur px-3 py-2 rounded-lg shadow hover:bg-white flex items-center gap-2 text-sm font-medium cursor-pointer">
+                        <i class="fa-solid fa-upload"></i> Change
+                    </button>
+                    <input #profileImageInput type="file" accept="image/*" class="hidden"
+                        (change)="uploadPhoto($event)">
+                    }
+                </div>
+                <!-- content -->
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h1 class="text-2xl font-bold">{{user.name}}</h1>
+
+                        <p class="text-gray-500 text-sm">
+                            {{user.followersCount}} Followers • {{user.followingCount}} Following
+                        </p>
+                    </div>
+
+                    <!-- ACTION BUTTONS -->
+                    <div class="flex gap-2">
+
+                        @if(!isProfileOwner){
+
+                        <button (click)="toggleFollow()" class="px-4 py-2 rounded-lg font-semibold cursor-pointer"
+                            [class.bg-blue-500]="!isFollowing" [class.text-white]="!isFollowing"
+                            [class.bg-gray-200]="isFollowing">
+
+                            {{isFollowing ? 'Following' : 'Follow'}}
+
+                        </button>
+
+                        <button class="bg-gray-200 px-4 py-2 rounded-lg font-semibold hover:bg-gray-300 cursor-pointer">
+                            Message
+                        </button>
+                        }
+                        <button class="bg-white/90 backdrop-blur px-3 py-2 rounded-lg shadow hover:bg-white flex items-center gap-2 text-sm font-medium cursor-pointer"
+                            routerLink="/change-password">
+                            Change Password
+                        </button>
+                    </div>
+                </div>
+                <hr class="my-4">
+                <!-- PROFILE NAV -->
+                <div class="flex gap-6 text-gray-600 font-medium">
+                    <button (click)="setTab('posts')" [class]="activeTab==='posts'
+                            ? 'text-blue-500 border-b-2 border-blue-500 pb-2 cursor-pointer'
+                            : 'hover:text-blue-500 cursor-pointer'">
+                        Posts
+                    </button>
+                    <button (click)="setTab('about')" [class]="activeTab==='about'
+                            ? 'text-blue-500 border-b-2 border-blue-500 pb-2 cursor-pointer'
+                            : 'hover:text-blue-500 cursor-pointer'">
+                        About
+                    </button>
+                    <button (click)="setTab('photos')" [class]="activeTab==='photos'
+                            ? 'text-blue-500 border-b-2 border-blue-500 pb-2 cursor-pointer'
+                            : 'hover:text-blue-500 cursor-pointer'">
+                        Photos
+                    </button>
+                    <button (click)="setTab('friends')" [class]="activeTab==='friends'
+                            ? 'text-blue-500 border-b-2 border-blue-500 pb-2 cursor-pointer'
+                            : 'hover:text-blue-500 cursor-pointer'">
+                        Friends
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- PROFILE CONTENT -->
+        <div class="grid grid-cols-12 gap-4 mt-4 items-start">
+
+            <!-- LEFT SIDEBAR -->
+            <div class="col-span-4 space-y-4 sticky top-16 h-fit">
+                <!-- About Me -->
+                <div class="bg-white rounded-xl shadow p-4">
+                    <h3 class="font-semibold mb-3">About Me</h3>
+                    <p class="text-sm text-gray-600 mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-user"></i>
+                        {{user.name}}
+                    </p>
+                    <p class="text-sm text-gray-600 mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-envelope"></i>
+                        {{user.email}}
+                    </p>
+                    <p class="text-sm text-gray-600 mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-cake-candles"></i>
+                        {{user.dateOfBirth}}
+                    </p>
+                    <p class="text-sm text-gray-600 flex items-center gap-2">
+                        <i class="fa-solid fa-venus-mars"></i>
+                        {{user.gender}}
+                    </p>
+                </div>
+
+                <!-- PHOTOS PREVIEW -->
+                <div class="bg-white rounded-xl shadow p-4">
+                    <div class="flex justify-between mb-3">
+                        <h3 class="font-semibold">My Photos</h3>
+                        <button (click)="setTab('photos')" class="text-blue-500 text-sm cursor-pointer">
+                            See all
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        @for(photo of photos.slice(0,6); track $index){
+                        <img [src]="photo" class="rounded-lg object-cover h-24 w-full">
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT CONTENT -->
+            <div class="col-span-8 space-y-4 overflow-y-auto">
+                @switch (activeTab) {
+                <!-- ================= POSTS ================= -->
+                @case ("posts") {
+                    @if(isProfileOwner){
+                    <!-- Create Post -->
+                    <form (submit)="createPost($event)" class="bg-white rounded-xl shadow p-4 space-y-4">
+                        <!-- TOP -->
+                        <div class="flex items-center gap-3">
+                            <img [src]="loggedUser.photo" class="w-10 h-10 rounded-full cursor-pointer"
+                                [routerLink]="['/profile', loggedUser._id]">
+                            <textarea [formControl]="body" [rows]="isExpanded ? 1 : 1"
+                                placeholder="What's on your mind, {{loggedUser.name}}?" (focus)="isExpanded = true"
+                                name="content"
+                                class="flex-1 bg-gray-100 rounded-lg px-2 py-1 text-sm sm:px-4 sm:py-2 sm:text-base resize-none cursor-pointer">
+                            </textarea>
+
+                            <!-- Before Expanded -->
+                            @if(!isExpanded){
+                            <div>
+                                <label
+                                    class="text-2xl hover:bg-gray-100 px-3 py-2 rounded cursor-pointer hidden md:inline-block"
+                                    data-tooltip-target="tooltip-live">
+                                    <i class="fa-solid fa-video text-red-500"></i>
+                                </label>
+                                <div id="tooltip-live" role="tooltip"
+                                    class="absolute z-999 invisible inline-block px-3 py-2 text-sm font-medium text-white bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip">
+                                    Live Video
+                                    <div class="tooltip-arrow" data-popper-arrow></div>
+                                </div>
+
+                                <!-- Upload Btn -->
+                                <label class="text-2xl hover:bg-gray-100 px-3 py-2 rounded cursor-pointer"
+                                    data-tooltip-target="tooltip-photo">
+                                    <i class="fa-solid fa-image text-green-500"></i>
+                                    <input type="file" hidden accept="image/*" (change)="onImageSelect($event)">
+                                </label>
+                                <div id="tooltip-photo" role="tooltip"
+                                    class="absolute z-999 invisible inline-block px-3 py-2 text-sm font-medium text-white bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip">
+                                    Photo / Video
+                                    <div class="tooltip-arrow" data-popper-arrow></div>
+                                </div>
+
+                                <label
+                                    class="text-2xl hover:bg-gray-100 px-3 py-2 rounded cursor-pointer hidden md:inline-block"
+                                    data-tooltip-target="tooltip-reel">
+                                    <i class="fa-solid fa-clapperboard text-yellow-500"></i>
+                                </label>
+                                <div id="tooltip-reel" role="tooltip"
+                                    class="absolute z-999 invisible inline-block px-3 py-2 text-sm font-medium text-white bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip">
+                                    Reel
+                                    <div class="tooltip-arrow" data-popper-arrow></div>
+                                </div>
+                            </div>
+                            }
+                        </div>
+
+                        <!-- IMAGE PREVIEW -->
+                        @if(imagePreview){
+                        <div class="relative">
+                            <img [src]="imagePreview" class="rounded-lg max-h-96 w-full object-cover">
+                            <button type="button" (click)="removeImage()"
+                                class="absolute top-2 right-2 bg-black/60 text-white w-7 h-7 rounded-full cursor-pointer">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                        }
+
+                        <!-- AFTER CLICK -->
+                        @if(isExpanded){
+                        <hr>
+                        <div class="flex items-center justify-between">
+
+                            <div class="flex items-center gap-2">
+                                <!-- Upload Media + Tooltip -->
+                                <div class="relative">
+                                    <label
+                                        class="flex items-center gap-2 hover:bg-gray-100 px-3 py-2 rounded cursor-pointer"
+                                        data-tooltip-target="tooltip-media-btn">
+                                        <i class="fa-solid fa-image text-green-500"></i>
+                                        Photo / Video
+                                        <input type="file" hidden accept="image/*" (change)="onImageSelect($event)">
+                                    </label>
+                                    <div id="tooltip-media-btn" role="tooltip"
+                                        class="absolute z-50 invisible inline-block px-3 py-2 text-sm font-medium text-white bg-gray-900 rounded-lg shadow opacity-0 tooltip">
+                                        Upload Media
+                                        <div class="tooltip-arrow" data-popper-arrow></div>
+                                    </div>
+                                </div>
+                                <!-- Divider -->
+                                <div class="h-6 w-px bg-gray-300"></div>
+                                <!-- Privacy Button + Tooltip -->
+                                <div class="relative">
+                                    <button type="button" (click)="changePrivacy()"
+                                        data-tooltip-target="tooltip-privacy-btn"
+                                        class="flex items-center gap-2 hover:bg-gray-100 px-3 py-2 rounded cursor-pointer">
+                                        <i [class]="currentPrivacy.icon"></i>
+                                        {{ currentPrivacy.label }}
+                                    </button>
+                                    <div id="tooltip-privacy-btn" role="tooltip"
+                                        class="absolute z-50 invisible inline-block px-3 py-2 text-sm font-medium text-white bg-gray-900 rounded-lg shadow opacity-0 tooltip w-32">
+                                        Change Privacy
+                                        <div class="tooltip-arrow" data-popper-arrow></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Submit -->
+                            <button type="submit" class="bg-mainColor hover:bg-blue-700 text-white px-4 py-2 rounded-lg">
+                                Post
+                            </button>
+                        </div>
+                        }
+
+                    </form>
+                }
+
+                <!-- POSTS FEED -->
+                @if(postsLoading){
+                <div class="text-center py-10">
+                    <div
+                        class="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto">
+                    </div>
+                </div>
+                }
+                @else{
+                @for(post of posts; track post._id){
+                <app-post [post]="post"></app-post>
+                }
+                }
+                }
+                <!-- ================= ABOUT ================= -->
+                @case ("about") {
+                <div class="bg-white rounded-xl shadow p-6">
+                    <h3 class="font-semibold text-lg mb-4">About</h3>
+                    <div class="space-y-3 text-gray-700">
+                        <p class="flex items-center gap-2">
+                            <i class="fa-solid fa-user text-gray-500 w-5"></i>
+                            <span class="font-medium">{{user.name}}</span>
+                        </p>
+                        <p class="flex items-center gap-2">
+                            <i class="fa-solid fa-envelope text-gray-500 w-5"></i>
+                            {{user.email}}
+                        </p>
+                        <p class="flex items-center gap-2">
+                            <i class="fa-solid fa-cake-candles text-gray-500 w-5"></i>
+                            {{user.dateOfBirth}}
+                        </p>
+                        <p class="flex items-center gap-2">
+                            <i class="fa-solid fa-venus-mars text-gray-500 w-5"></i>
+                            {{user.gender}}
+                        </p>
+                        <p class="flex items-center gap-2">
+                            <i class="fa-solid fa-calendar-days text-gray-500 w-5"></i>
+                            Joined {{user.createdAt}}
+                        </p>
+                    </div>
+                </div>
+                }
+                <!-- ================= PHOTOS ================= -->
+                @case ("photos") {
+                <div class="bg-white rounded-xl shadow p-4">
+                    <h3 class="font-semibold mb-4"> Photos </h3>
+                    <div class="grid grid-cols-3 gap-3">
+                        @for(photo of photos; track $index){
+                        <img [src]="photo"
+                            class="rounded-lg object-cover h-48 w-full hover:scale-105 transition cursor-pointer">
+                        }
+                    </div>
+                </div>
+                }
+                <!-- ================= FRIENDS ================= -->
+                @case ("friends") {
+                <div class="bg-white rounded-xl shadow p-6">
+                    <h3 class="font-semibold text-lg mb-4"> Friends </h3>
+                    <p class="text-gray-500 mb-4"> {{user.followersCount}} Followers </p>
+                    <div class="grid grid-cols-3 gap-4">
+                        @for(friend of user.followers; track friend){
+                        <div class="flex items-center gap-3">
+                            <img src="https://randomuser.me/api/portraits/men/32.jpg" class="w-10 h-10 rounded-full">
+                            <span class="text-sm font-medium"> Friend </span>
+                        </div>
+                        }
+                    </div>
+                </div>
+                }
+                }
+            </div>
+        </div>
+
+    </div>
+</div>
+}
+@else{
+
+}

@@ -1,0 +1,299 @@
+<div class="bg-white rounded-xl shadow mb-4 overflow-hidden">
+
+    <!-- POST HEADER -->
+    <div class="flex items-center justify-between p-3 cursor-pointer">
+
+        <div class="flex items-center gap-3">
+            <img [src]="post.user.photo" class="w-10 h-10 rounded-full object-cover cursor-pointer">
+            <div>
+                <h4 class="font-semibold text-sm hover:underline cursor-pointer">{{ post.user.name }}</h4>
+                <div class="flex items-center gap-2 text-xs text-gray-500">
+                    <span class="hover:underline cursor-pointer">{{ post.createdAt }}</span>
+
+                    @if(post.privacy === 'public'){
+                    <button class="p-1 rounded hover:bg-gray-100 cursor-pointer"
+                        [attr.data-tooltip-target]="'tooltip-privacy-' + post._id">
+                        <i class="fa-solid fa-earth-americas"></i>
+                    </button>
+                    }
+                    @else if(post.privacy === 'following'){
+                    <button class="p-1 rounded hover:bg-gray-100 cursor-pointer"
+                        [attr.data-tooltip-target]="'tooltip-privacy-' + post._id">
+                        <i class="fa-solid fa-user-group"></i>
+                    </button>
+                    }
+                    @else if(post.privacy === 'only_me'){
+                    <button class="p-1 rounded hover:bg-gray-100 cursor-pointer"
+                        [attr.data-tooltip-target]="'tooltip-privacy-' + post._id">
+                        <i class="fa-solid fa-lock"></i>
+                    </button>
+                    }
+                    <!-- TOOLTIP -->
+                    <div [id]="'tooltip-privacy-' + post._id" role="tooltip"
+                        class="absolute z-50 invisible inline-block px-3 py-2 text-xs font-medium text-white bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip">
+                        {{
+                        post.privacy === 'public' ? 'Public' :
+                        post.privacy === 'following' ? 'Following' :
+                        'Only me'
+                        }}
+                        <div class="tooltip-arrow" data-popper-arrow></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="flex items-center gap-2">
+            <!-- Bookmark -->
+            <button class="p-2 rounded hover:bg-gray-100 cursor-pointer" (click)="toggleBookmark()"
+                [attr.data-tooltip-target]="'tooltip-bookmark-' + post._id">
+                <i
+                    class="fa-{{post.bookmarked? 'solid':'regular'}} fa-bookmark {{post.bookmarked? 'text-yellow-500':'text-gray-500'}}"></i>
+            </button>
+            <!-- TOOLTIP -->
+            <div [id]="'tooltip-bookmark-' + post._id" role="tooltip"
+                class="absolute z-50 invisible inline-block px-3 py-2 text-xs font-medium text-white bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip">
+                {{post.bookmarked? 'Saved':'Save'}}
+                <div class="tooltip-arrow" data-popper-arrow></div>
+            </div>
+
+            <!-- MENU BUTTON -->
+            <button id="postMenuButton-{{ post._id }}" [attr.data-dropdown-toggle]="'postMenuDropdown-'+post._id"
+                class="p-2 rounded hover:bg-gray-100 cursor-pointer">
+                <i class="fa-solid fa-ellipsis text-gray-500"></i>
+            </button>
+            <!-- DROPDOWN MENU -->
+            <div id="postMenuDropdown-{{ post._id }}"
+                class="z-50 hidden bg-white divide-y divide-gray-100 rounded-lg shadow w-56">
+                <ul class="py-2 text-sm text-gray-700">
+                    <!-- Save -->
+                    <li>
+                        <a class="flex items-center gap-3 px-4 py-2 hover:bg-gray-100 cursor-pointer"
+                            (click)="toggleBookmark()">
+                            <i
+                                class="fa-{{post.bookmarked? 'solid':'regular'}} fa-bookmark {{post.bookmarked? 'text-yellow-500':'text-gray-500'}}"></i>
+                            {{post.bookmarked? 'Unsave Post':'Save Post'}}
+                        </a>
+                    </li>
+
+                    @if(post.isMyPost){
+                    <!-- Edit -->
+                    <li>
+                        <a class="flex items-center gap-3 px-4 py-2 hover:bg-gray-100 cursor-pointer"
+                            [routerLink]="['/post-update', post._id]">
+                            <i class="fa-solid fa-pen"></i> Edit Post
+                        </a>
+                    </li>
+                    }
+
+                    <!-- Copy Link -->
+                    <li>
+                        <a class="flex items-center gap-3 px-4 py-2 hover:bg-gray-100 cursor-pointer">
+                            <i class="fa-solid fa-link"></i> Copy Link
+                        </a>
+                    </li>
+                    @if(post.isMyPost){
+                    <!-- Delete -->
+                    <li class="py-2 text-sm text-red-600">
+                        <a class="flex items-center gap-3 px-4 py-2 hover:bg-gray-100 cursor-pointer"
+                            (click)="deletePost(post._id)">
+                            <i class="fa-solid fa-trash"></i> Delete Post
+                        </a>
+                    </li>
+                    }
+                </ul>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- POST BODY -->
+    @if(post.body){
+    <div class="px-4 pb-3 text-sm cursor-pointer" [routerLink]="['/post-details', post._id]">
+        {{ post.body }}
+    </div>
+    }
+
+    <!-- SHARED POST -->
+    @if(post.isShare){
+
+    <div class="mx-3 mb-3 border rounded-xl overflow-hidden bg-white hover:bg-gray-50 transition cursor-pointer"
+        [routerLink]="['/post-details', post.sharedPost._id]">
+
+        <!-- HEADER -->
+        <div class="flex items-center gap-3 p-3 border-b">
+
+            <img [src]="post.sharedPost.user.photo || '/assets/default-profile.png'"
+                class="w-9 h-9 rounded-full object-cover">
+
+            <div class="flex flex-col">
+
+                <span class="text-sm font-semibold hover:underline">
+                    {{ post.sharedPost.user.name }}
+                </span>
+
+                <span class="text-xs text-gray-500">
+                    {{ post.sharedPost.createdAt }}
+                </span>
+
+            </div>
+
+        </div>
+
+        <!-- BODY -->
+        @if(post.sharedPost.body){
+        <div class="px-3 py-2 text-sm text-gray-800">
+            {{ post.sharedPost.body }}
+        </div>
+        }
+
+        <!-- IMAGE -->
+        @if(post.sharedPost.image){
+        <img [src]="post.sharedPost.image" class="w-full max-h-[420px] object-cover">
+        }
+
+    </div>
+
+    }
+
+    <!-- POST IMAGE -->
+    @if(post.image){<img [src]="post.image" class="w-full max-h-[550px] object-cover cursor-pointer"
+        [routerLink]="['/post-details', post._id]">}
+
+    <!-- POST STATS -->
+    <div class="flex justify-between items-center text-sm text-gray-500 px-4 py-2">
+        <div class="flex items-center gap-1">
+            <div class="flex -space-x-1">
+                <i class="fa-solid fa-thumbs-up text-blue-500 text-sm"></i>
+            </div>
+            <span class="hover:underline cursor-pointer" (click)="openStats('likes')">
+                {{ post.likesCount }} likes
+            </span>
+        </div>
+        <div class="flex gap-3">
+            <span class="hover:underline cursor-pointer" (click)="openStats('comments')">
+                {{ post.commentsCount }} comments
+            </span>
+            <span class="hover:underline cursor-pointer" (click)="openStats('shares')">
+                {{ post.sharesCount }} shares
+            </span>
+        </div>
+    </div>
+
+    <hr>
+
+    <!-- POST ACTIONS -->
+    <div class="flex justify-around text-gray-600 text-sm">
+        <button (click)="toggleLike()" [disabled]="toggleLikeLoading"
+            class="flex items-center gap-2 py-2 w-full justify-center hover:bg-gray-100 disabled:opacity-50 cursor-pointer">
+
+            @if(toggleLikeLoading){
+            <div class="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+            }
+            @else{
+            @if(post.liked){
+            <i class="fa-solid fa-thumbs-up text-blue-500 like-animation"></i>
+            <span class="text-blue-500 font-semibold">Liked</span>
+            }
+            @else{
+            <i class="fa-regular fa-thumbs-up"></i>
+            <span>Like</span>
+            }
+            }
+        </button>
+
+        <button class="flex items-center gap-2 py-2 w-full justify-center hover:bg-gray-100 cursor-pointer" #commentBtn>
+            <i class="fa-regular fa-comment"></i> Comment
+        </button>
+
+        <button class="flex items-center gap-2 py-2 w-full justify-center hover:bg-gray-100 cursor-pointer"
+            (click)="sharePost()">
+            <i class="fa-solid fa-share"></i> Share
+        </button>
+
+    </div>
+
+    @defer (on interaction(commentBtn)) {
+    <app-comment [postId]="post._id"></app-comment>
+    }
+    @loading {
+    <!-- Skeleton -->
+    <div class="space-y-3 p-3">
+        <div class="flex gap-2 animate-pulse">
+            <div class="w-8 h-8 bg-gray-300 rounded-full"></div>
+            <div class="flex-1 space-y-2">
+                <div class="h-3 bg-gray-300 rounded w-32"></div>
+                <div class="h-3 bg-gray-300 rounded w-48"></div>
+            </div>
+        </div>
+
+        <div class="flex gap-2 animate-pulse">
+            <div class="w-8 h-8 bg-gray-300 rounded-full"></div>
+            <div class="flex-1 space-y-2">
+                <div class="h-3 bg-gray-300 rounded w-28"></div>
+                <div class="h-3 bg-gray-300 rounded w-52"></div>
+            </div>
+        </div>
+    </div>
+    }
+    @error {
+    <div class="p-3 text-red-500 text-sm">
+        Failed to load comments
+    </div>
+    }
+</div>
+
+@if(showStatsModal){
+
+<div class="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+
+    <div class="bg-white w-[420px] rounded-xl shadow-lg">
+        <!-- HEADER -->
+        <div class="flex justify-between items-center p-4 border-b">
+            <h3 class="font-semibold text-lg">
+                {{activeStats === 'likes' ? 'Likes' : 'Comments'}}
+            </h3>
+            <button (click)="showStatsModal=false">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- BODY -->
+        <div class="max-h-[420px] overflow-y-auto">
+            <!-- LIKES -->
+            @if(activeStats === 'likes'){
+            @for(user of likes; track user._id){
+            <div class="flex items-center gap-3 p-3 hover:bg-gray-50">
+                <img [src]="user.photo" class="w-10 h-10 rounded-full object-cover">
+                <div>
+                    <p class="font-medium text-sm">
+                        {{user.name}}
+                    </p>
+                    <p class="text-xs text-gray-500">
+                        &#64;{{user.username}}
+                    </p>
+                </div>
+            </div>
+            }
+            }
+            <!-- COMMENTS -->
+            @if(activeStats === 'comments'){
+            @for(comment of comments; track comment._id){
+            <div class="flex gap-3 p-3 hover:bg-gray-50">
+                <img [src]="comment.commentCreator.photo" class="w-10 h-10 rounded-full object-cover">
+                <div>
+                    <p class="text-sm font-medium">
+                        {{comment.commentCreator.name}}
+                    </p>
+                    <p class="text-sm text-gray-600">
+                        {{comment.content}}
+                    </p>
+                </div>
+            </div>
+            }
+            }
+        </div>
+    </div>
+</div>
+
+}

@@ -1,0 +1,217 @@
+<div class="max-w-2xl mx-auto mt-16">
+    @if(post){
+    <form class="bg-white rounded-xl shadow mb-4 overflow-hidden" (submit)="updatePost($event)">
+
+        <!-- POST HEADER -->
+        <div class="flex items-center justify-between p-3 cursor-pointer">
+            <div class="flex items-center gap-3">
+                <img [src]="post.user.photo" class="w-10 h-10 rounded-full object-cover cursor-pointer">
+                <div>
+                    <h4 class="font-semibold text-sm hover:underline cursor-pointer">{{ post.user.name }}</h4>
+                    <div class="flex items-center gap-2 text-xs text-gray-500">
+                        <span class="hover:underline cursor-pointer">{{ post.createdAt }}</span>
+
+                        @if(post.privacy === 'public'){
+                        <button class="p-1 rounded hover:bg-gray-100 cursor-pointer"
+                            [attr.data-tooltip-target]="'tooltip-privacy-' + post._id">
+                            <i class="fa-solid fa-earth-americas"></i>
+                        </button>
+                        }
+                        @else if(post.privacy === 'following'){
+                        <button class="p-1 rounded hover:bg-gray-100 cursor-pointer"
+                            [attr.data-tooltip-target]="'tooltip-privacy-' + post._id">
+                            <i class="fa-solid fa-user-group"></i>
+                        </button>
+                        }
+                        @else if(post.privacy === 'only_me'){
+                        <button class="p-1 rounded hover:bg-gray-100 cursor-pointer"
+                            [attr.data-tooltip-target]="'tooltip-privacy-' + post._id">
+                            <i class="fa-solid fa-lock"></i>
+                        </button>
+                        }
+                        <!-- TOOLTIP -->
+                        <div [id]="'tooltip-privacy-' + post._id" role="tooltip"
+                            class="absolute z-50 invisible inline-block px-3 py-2 text-xs font-medium text-white bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip">
+                            {{
+                            post.privacy === 'public' ? 'Public' :
+                            post.privacy === 'following' ? 'Following' :
+                            'Only me'
+                            }}
+                            <div class="tooltip-arrow" data-popper-arrow></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- Bookmark -->
+                <button class="p-2 rounded hover:bg-gray-100 cursor-pointer" (click)="toggleBookmark()"
+                    [attr.data-tooltip-target]="'tooltip-bookmark-' + post._id">
+                    <i
+                        class="fa-{{post.bookmarked? 'solid':'regular'}} fa-bookmark {{post.bookmarked? 'text-yellow-500':'text-gray-500'}}"></i>
+                </button>
+                <!-- TOOLTIP -->
+                <div [id]="'tooltip-bookmark-' + post._id" role="tooltip"
+                    class="absolute z-50 invisible inline-block px-3 py-2 text-xs font-medium text-white bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip">
+                    {{post.bookmarked? 'Saved':'Save'}}
+                    <div class="tooltip-arrow" data-popper-arrow></div>
+                </div>
+
+                <!-- MENU BUTTON -->
+                <button id="postMenuButton-{{ post._id }}" [attr.data-dropdown-toggle]="'postMenuDropdown-'+post._id"
+                    class="p-2 rounded hover:bg-gray-100 cursor-pointer">
+                    <i class="fa-solid fa-ellipsis text-gray-500"></i>
+                </button>
+                <!-- DROPDOWN MENU -->
+                <div id="postMenuDropdown-{{ post._id }}"
+                    class="z-50 hidden bg-white divide-y divide-gray-100 rounded-lg shadow w-56">
+                    <ul class="py-2 text-sm text-gray-700">
+                        <!-- Save -->
+                        <li>
+                            <a class="flex items-center gap-3 px-4 py-2 hover:bg-gray-100 cursor-pointer"
+                                (click)="toggleBookmark()">
+                                <i
+                                    class="fa-{{post.bookmarked? 'solid':'regular'}} fa-bookmark {{post.bookmarked? 'text-yellow-500':'text-gray-500'}}"></i>
+                                {{post.bookmarked? 'Unsave Post':'Save Post'}}
+                            </a>
+                        </li>
+
+                        @if(post.isMyPost){
+                        <!-- Edit -->
+                        <li>
+                            <a class="flex items-center gap-3 px-4 py-2 hover:bg-gray-100 cursor-pointer"
+                                [routerLink]="['/post-update', post._id]">
+                                <i class="fa-solid fa-pen"></i> Edit Post
+                            </a>
+                        </li>
+                        }
+
+                        <!-- Copy Link -->
+                        <li>
+                            <a class="flex items-center gap-3 px-4 py-2 hover:bg-gray-100 cursor-pointer">
+                                <i class="fa-solid fa-link"></i> Copy Link
+                            </a>
+                        </li>
+                        @if(post.isMyPost){
+                        <!-- Delete -->
+                        <li class="py-2 text-sm text-red-600">
+                            <a class="flex items-center gap-3 px-4 py-2 hover:bg-gray-100 cursor-pointer">
+                                <i class="fa-solid fa-trash"></i> Delete Post
+                            </a>
+                        </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- POST BODY -->
+        @if(post.body){
+        <div class="px-4 pb-3 text-sm cursor-pointer">
+            <textarea [formControl]="body" name="content"
+                class="w-full bg-gray-100 rounded-lg px-2 py-1 text-sm sm:px-4 sm:py-2 sm:text-base resize-none">
+                    {{ post.body }}
+                </textarea>
+        </div>
+        }
+
+        <!-- SHARED POST -->
+        @if(post.isShare){
+        <div class="mx-3 mb-3 border rounded-lg overflow-hidden cursor-pointer"
+            [routerLink]="['/post-details', post.sharedPost._id]">
+            <div class="p-3 bg-gray-50 text-xs text-gray-500">
+                Shared Post
+            </div>
+            <div class="p-3">
+                {{ post.sharedPost.body }}
+            </div>
+        </div>
+        }
+
+        <!-- POST IMAGE -->
+        @if(imagePreview){
+        <div class="relative px-4 pb-3 text-sm cursor-pointer">
+            <img [src]="imagePreview" class="rounded-lg max-h-96 w-full object-cover">
+            <button type="button" (click)="removeImage()"
+                class="absolute top-2 right-5 bg-black/60 text-white w-7 h-7 rounded-full cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        }
+
+        <div class="px-4 pb-3">
+            <div class="flex items-center justify-between">
+
+                <div class="flex items-center gap-2">
+                    <!-- Upload Media + Tooltip -->
+                    <div class="relative">
+                        <label class="flex items-center gap-2 hover:bg-gray-100 px-3 py-2 rounded cursor-pointer"
+                            data-tooltip-target="tooltip-media-btn">
+                            <i class="fa-solid fa-image text-green-500"></i>
+                            Photo / Video
+                            <input type="file" hidden accept="image/*" (change)="onImageSelect($event)">
+                        </label>
+                        <div id="tooltip-media-btn" role="tooltip"
+                            class="absolute z-50 invisible inline-block px-3 py-2 text-sm font-medium text-white bg-gray-900 rounded-lg shadow opacity-0 tooltip">
+                            Upload Media
+                            <div class="tooltip-arrow" data-popper-arrow></div>
+                        </div>
+                    </div>
+                    <!-- Divider -->
+                    <div class="h-6 w-px bg-gray-300"></div>
+                    <!-- Privacy Button + Tooltip -->
+                    <div class="relative">
+                        <button type="button" (click)="changePrivacy()" data-tooltip-target="tooltip-privacy-btn"
+                            class="flex items-center gap-2 hover:bg-gray-100 px-3 py-2 rounded cursor-pointer">
+                            <i [class]="currentPrivacy.icon"></i>
+                            {{ currentPrivacy.label }}
+                        </button>
+                        <div id="tooltip-privacy-btn" role="tooltip"
+                            class="absolute z-50 invisible inline-block px-3 py-2 text-sm font-medium text-white bg-gray-900 rounded-lg shadow opacity-0 tooltip w-32">
+                            Change Privacy
+                            <div class="tooltip-arrow" data-popper-arrow></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div>
+                    <!-- CANCEL -->
+                    <button type="button" (click)="cancelUpdate()"
+                        class="px-4 py-2 rounded-lg bg-gray-200 hover:bg-gray-300 font-medium me-2 cursor-pointer">
+                        Cancel
+                    </button>
+                    <!-- Submit -->
+                    <button type="submit"
+                        class="bg-mainColor hover:bg-blue-700 text-white px-4 py-2 rounded-lg cursor-pointer">
+                        Update Post
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <hr>
+
+        <!-- POST STATS -->
+        <div class="flex justify-between items-center text-sm text-gray-500 px-4 py-2">
+            <div class="flex items-center gap-1">
+                <div class="flex -space-x-1">
+                    <i class="fa-solid fa-thumbs-up text-blue-500 text-sm"></i>
+                </div>
+                <span class="hover:underline cursor-pointer">
+                    {{ post.likesCount }} likes
+                </span>
+            </div>
+            <div class="flex gap-3">
+                <span class="hover:underline cursor-pointer">
+                    {{ post.commentsCount }} comments
+                </span>
+                <span class="hover:underline cursor-pointer">
+                    {{ post.sharesCount }} shares
+                </span>
+            </div>
+        </div>
+    </form>
+    }
+</div>
